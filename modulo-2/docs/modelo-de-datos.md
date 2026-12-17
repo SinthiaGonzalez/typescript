@@ -78,6 +78,27 @@ Toda respuesta cumple `RespuestaAPI<T>`:
 
 Así, quien usa el cliente maneja los errores con `try/catch`, igual que con `fetch` y la mayoría de clientes HTTP.
 
+## Mejora del laboratorio 3: análisis exhaustivo con `never`
+
+`generarReporte` tiene un bloque `default` que asigna `estado` a una variable de tipo `never`:
+
+```typescript
+default: {
+  const comprobacionExhaustiva: never = estado;
+  throw new Error(`Estado de matrícula no contemplado: ${JSON.stringify(comprobacionExhaustiva)}`);
+}
+```
+
+Mientras los tres `case` cubren los tres estados, TypeScript descarta uno a uno los tipos de la unión y, al llegar al `default`, no queda ninguno: `estado` es `never`, y la asignación es válida.
+
+Si mañana se añade un cuarto estado, por ejemplo `MatriculaAnulada` con `tipo: "ANULADA"`, y se olvida su `case`, al `default` llega ese tipo y la compilación falla en la línea exacta:
+
+```text
+error TS2322: Type 'MatriculaAnulada' is not assignable to type 'never'.
+```
+
+Sin el `default`, TypeScript también protesta en este caso, pero de forma indirecta ("Function lacks ending return statement"), y solo porque la función declara que devuelve `string`. En una función que no devuelve nada (`void`), el olvido pasaría en silencio. El `never` hace la comprobación explícita y la mantiene en cualquier tipo de función. El `throw` cubre además los datos que lleguen de fuera sin validar, en tiempo de ejecución.
+
 ## Cómo ejecutarlo
 
 ```bash
