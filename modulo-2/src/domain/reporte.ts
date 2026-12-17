@@ -19,5 +19,12 @@ export function generarReporte(estado: EstadoMatricula): string {
     case "FINALIZADA":
       // Aquí 'estado' es MatriculaFinalizada: 'notaMedia' existe.
       return `Estudios finalizados con una nota media de ${estado.notaMedia.toFixed(2)}.`;
+    default: {
+      // Análisis exhaustivo: si todos los casos están cubiertos, aquí 'estado'
+      // es de tipo 'never'. Si alguien añade un estado nuevo a EstadoMatricula
+      // y olvida su 'case', esta asignación da un error de compilación.
+      const comprobacionExhaustiva: never = estado;
+      throw new Error(`Estado de matrícula no contemplado: ${JSON.stringify(comprobacionExhaustiva)}`);
+    }
   }
 }
